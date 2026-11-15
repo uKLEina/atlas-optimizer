@@ -1,5 +1,5 @@
 /**
- * ファーム定番セットのワンクリック選択(ユーザ要望による3種+勢力2色)。
+ * ファーム定番セットのワンクリック選択(ユーザ要望による)。
  *
  * ノード集合は id 直書きではなく stat テキストのパターンで抽出する
  * (リーグ更新で id が変わっても追従させるため)。
@@ -40,12 +40,6 @@ const RULES: readonly SetRule[] = [
     label: "Map Mod Effect",
     include: (nd, stats) =>
       isMinor(nd) && stats.some((s) => /increased effect of Explicit Modifiers on your Maps/.test(s)),
-  },
-  {
-    key: "quantity",
-    label: "Item Quantity",
-    include: (nd, stats) =>
-      isMinor(nd) && stats.some((s) => /increased Quantity of Items found in your Maps/.test(s)),
   },
   {
     key: "exarch",

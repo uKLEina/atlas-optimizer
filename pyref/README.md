@@ -16,7 +16,7 @@ uv pip install --python .venv/bin/python -e pyref/ pytest
 
 ```sh
 # 最適化(ノードIDまたは完全一致の名前で指定)
-python -m atlasopt solve --terminals "Endless Tide,45343" --exclude 47488
+python -m atlasopt solve --terminals "Apex Predators,57163" --exclude 35180
 
 # ベンチマーク再現
 python -m atlasopt bench
@@ -64,7 +64,7 @@ cd ../web && CROSSCHECK_CASES=/tmp/cc.json npm run crosscheck
 ## モジュール構成
 
 - `graph.py` — data.json 読み込み(mastery除外、29045=root・コスト0)
-- `decomposition.py` — 木分解(min-fill)と妥当性検証
+- `decomposition.py` — 木分解(min-fill、タイは seed 付きハッシュで崩す)と妥当性検証
 - `dp.py` — **採用ソルバー: 木分解上の辞書式 Steiner DP(TS移植の仕様原本)**
 - `reduction.py` — 隣接terminal縮約+葉刈り+チェーン縮約と解の展開(ILP系の前処理)
 - `ilp_reduced.py` — 縮約+強化ILP(旧採用。現・照合オラクル、crosscheck 生成にも使用)
@@ -78,15 +78,19 @@ cd ../web && CROSSCHECK_CASES=/tmp/cc.json npm run crosscheck
 
 1. `git submodule update --remote vendor/atlastree-export` で新リーグのデータを取得
 2. `tests/test_graph.py` と `web/tests/graph.test.ts` の実測値(ノード数など)を更新
-3. `export.py` の `TREE_VERSION_3_29` を更新
+3. `export.py` と `web/src/export/poeplanner.ts` の `TREE_VERSION` を更新
    (<https://cdn.poeplanner.com/json/versions.json> の `atlasVersions` 参照)
-4. `pytest` と `fuzz.py` を再実行
-5. crosscheck fixture を再生成し(上記)、`cd web && npm test && npm run crosscheck` を通す
+4. `python tune_decomposition.py` で木分解の seed を選び直し、推奨値を
+   `atlasopt/decomposition.py` と `web/src/solver/decomposition.ts` の
+   `DECOMPOSITION_SEED` に書く(数分かかる)
+5. `pytest` と `fuzz.py` を再実行
+6. crosscheck fixture を再生成し(上記)、`cd web && npm test && npm run crosscheck` を通す
 
-木分解・DP は実行時にデータから毎回計算するため、構造変化への追加作業は無い。
-ただし `test_decomposition.py` が **treewidth 上界 ≤ 7 をアサート**しており、
+木分解は消去順のタイの崩し方で質が大きく変わり、同じ幅でも DP 時間が10倍以上ばらつく。
+seed を選び直さなくても解は正しい(遅くなるだけ)。
+`test_decomposition.py` と `web/tests/decomposition.test.ts` は **width ≤ 8 をアサート**しており、
 新リーグでグラフが濃くなって幅が上がるとここで落ちる(性能劣化の早期検知が目的)。
-落ちた場合は `python -m atlasopt bench` で DP の実測時間を確認し、
+落ちた場合は seed を選び直したうえで `python -m atlasopt bench` で DP の実測時間を確認し、
 実用域(<1秒)なら上界の数字を更新して続行してよい。幅が大きく跳ねた場合の保険として、
 照合オラクルの ILP(`ilp_reduced.py` / `web/src/solver/ilpReduced.ts`)は
 本番切り替え可能な完全動作状態で温存している(worker の import を戻すだけ)。

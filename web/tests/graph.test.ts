@@ -5,12 +5,12 @@ import { loadGraph, loadRawData } from "./helpers/data";
 const g = loadGraph();
 
 it("shape", () => {
-  // data.json (3.29) の実測値。リーグ更新でdata.jsonを差し替えたら要更新
-  expect(g.adj.size).toBe(903);
+  // data.json (3.30) の実測値。リーグ更新でdata.jsonを差し替えたら要更新
+  expect(g.adj.size).toBe(967);
   let degSum = 0;
   for (const s of g.adj.values()) degSum += s.size;
-  expect(degSum / 2).toBe(1003);
-  expect(g.masteryNotables.size).toBe(126);
+  expect(degSum / 2).toBe(1050);
+  expect(g.masteryNotables.size).toBe(149);
 });
 
 it("root", () => {
@@ -45,17 +45,15 @@ it("adjacency symmetric", () => {
 });
 
 it("mastery notables", () => {
-  // Bestiary グループの例: Notable 5個(データ確認済みの実測値)
+  // Settlers of Kalguur グループ(43178)の例: Notable 5個(データ確認済みの実測値)。
+  // 同名 Mastery が複数のクラスタにあるため id で指定する
   const raw = loadRawData();
-  const bestiary = Object.entries(raw.nodes).find(
-    ([, v]) => v.isMastery && v.name === "Bestiary",
-  )?.[0];
-  expect(bestiary).toBeDefined();
-  const notables = g.masteryNotables.get(bestiary!)!;
+  expect(raw.nodes["43178"]?.name).toBe("Settlers of Kalguur");
+  const notables = g.masteryNotables.get("43178")!;
   expect(notables.length).toBe(5);
   for (const n of notables) expect(g.info.get(n)?.isNotable).toBe(true);
-  // Notableを持たないmasteryグループは7つ(DESIGN.md)
+  // Notableを持たないmasteryグループは4つ
   let empty = 0;
   for (const v of g.masteryNotables.values()) if (v.length === 0) empty++;
-  expect(empty).toBe(7);
+  expect(empty).toBe(4);
 });

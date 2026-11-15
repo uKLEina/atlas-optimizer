@@ -30,17 +30,17 @@ it("structure invariants", () => {
 });
 
 it("excluded terminal is ignored", () => {
-  const t = "58043"; // Endless Tide
+  const t = "30680"; // Apex Predators
   const red = build(g, [t], [t]);
   expect(red.ignoredTerminals).toEqual([t]);
   expect(red.terminals).toEqual([]);
 });
 
 it("unreachable terminal is ignored", () => {
-  // Endless Tide (58043) は次数1で、唯一の隣 47488 を除外すると到達不能になる
-  expect([...g.adj.get("58043")!]).toEqual(["47488"]);
-  const red = build(g, ["58043"], ["47488"]);
-  expect(red.ignoredTerminals).toEqual(["58043"]);
+  // Apex Predators (30680) は次数1で、唯一の隣 35180 を除外すると到達不能になる
+  expect([...g.adj.get("30680")!]).toEqual(["35180"]);
+  const red = build(g, ["30680"], ["35180"]);
+  expect(red.ignoredTerminals).toEqual(["30680"]);
 });
 
 it("root terminal is dropped", () => {
@@ -50,7 +50,7 @@ it("root terminal is dropped", () => {
 });
 
 it("cannot exclude root", () => {
-  expect(() => build(g, ["58043"], [g.root])).toThrow(/start node cannot be excluded/);
+  expect(() => build(g, ["30680"], [g.root])).toThrow(/start node cannot be excluded/);
 });
 
 it("unknown id rejected", () => {
@@ -59,11 +59,11 @@ it("unknown id rejected", () => {
 
 it("adjacent terminals are contracted to one representative", () => {
   // 隣接する2つの terminal は1つの代表(最小id)へ潰れ、merged に成分が残る
-  const red = build(g, ["58043", "47488"]); // Endless Tide とその唯一の隣
+  const red = build(g, ["30680", "35180"]); // Apex Predators とその唯一の隣
   expect(red.terminals.length).toBe(1);
   const rep = red.terminals[0]!;
-  expect(rep).toBe("47488" < "58043" ? "47488" : "58043");
-  expect([...(red.merged.get(rep) ?? [])].sort()).toEqual(["47488", "58043"]);
+  expect(rep).toBe("35180" < "30680" ? "35180" : "30680");
+  expect([...(red.merged.get(rep) ?? [])].sort()).toEqual(["30680", "35180"]);
 });
 
 it("terminals adjacent to root merge into root", () => {

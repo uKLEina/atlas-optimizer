@@ -5,7 +5,7 @@
  * 確認済み(詳細は DESIGN.md)。全てリトルエンディアン:
  *
  *   u16 serializationVersion = 5
- *   u16 treeVersion            (28 = PoE 3.29.0)
+ *   u16 treeVersion            (30 = PoE 3.30.0)
  *   u8  isPoE2 = 0
  *   u16 選択ノード数
  *   ノード数 × u16 ノードID    (GGGのskill id = data.jsonのキー)
@@ -19,7 +19,7 @@
 
 import { gzipSync, gunzipSync } from "fflate";
 
-export const TREE_VERSION_3_29 = 28;
+export const TREE_VERSION = 30;
 const SERIALIZATION_VERSION = 5;
 const BASE_URL = "https://poeplanner.com/atlas-tree/";
 
@@ -33,7 +33,7 @@ export interface DecodedUrl {
 
 export function encodeUrl(
   nodeIds: Iterable<string | number>,
-  treeVersion: number = TREE_VERSION_3_29,
+  treeVersion: number = TREE_VERSION,
   notes = "",
 ): string {
   const ids = [...nodeIds]

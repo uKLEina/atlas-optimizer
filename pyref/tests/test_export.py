@@ -1,8 +1,8 @@
 import random
 
-from atlasopt.export import decode_url, encode_url
+from atlasopt.export import TREE_VERSION, decode_url, encode_url
 
-# セッション中にPoE Plannerで実際に開けることを確認したURL(スタート+隣接2ノード)
+# PoE Planner で実際に開けることを確認した 3.29 のURL(スタート+隣接2ノード)
 KNOWN_URL = "https://poeplanner.com/atlas-tree/BQAcAAADAHVxT_fEphQAH4sIAAAAAAAC_wMAAAAAAAAAAAA="
 
 
@@ -13,7 +13,7 @@ def test_roundtrip():
     d = decode_url(url)
     assert d["node_ids"] == sorted(ids)
     assert d["serialization_version"] == 5
-    assert d["tree_version"] == 28
+    assert d["tree_version"] == TREE_VERSION
     assert d["is_poe2"] is False
     assert d["notes"] == ""
 

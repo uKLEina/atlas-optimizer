@@ -110,11 +110,11 @@ it("diamond のタイブレークが厳密", () => {
 });
 
 it("ignored terminal の意味論は reduction と同じ", () => {
-  const res = dpSolve(g, ["58043"], { excluded: ["58043"], td });
-  expect([...res.ignoredTerminals]).toEqual(["58043"]);
+  const res = dpSolve(g, ["30680"], { excluded: ["30680"], td });
+  expect([...res.ignoredTerminals]).toEqual(["30680"]);
   expect(res.points).toBe(0);
-  const res2 = dpSolve(g, ["58043"], { excluded: ["47488"], td });
-  expect([...res2.ignoredTerminals]).toEqual(["58043"]);
+  const res2 = dpSolve(g, ["30680"], { excluded: ["35180"], td });
+  expect([...res2.ignoredTerminals]).toEqual(["30680"]);
 });
 
 it("決定的(2回実行で同一ノード集合)", () => {

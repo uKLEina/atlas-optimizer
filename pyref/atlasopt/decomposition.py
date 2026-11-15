@@ -4,14 +4,30 @@
 一度計算すればよい。terminal 指定ごとの再計算は不要。
 
 min-fill: 「消去したとき近傍間に張る必要がある補充辺が最少の頂点」を貪欲に消す。
-タイは (fill, degree, id) で解消する(決定的。TS 移植と一致させるため)。
+タイは (fill, degree, fnv1a32(f"{seed}:{id}"), id) で解消する(決定的。TS 移植と一致させるため)。
 bag の木は「消去頂点の近傍のうち最も早く消える頂点の bag を親にする」標準構成で、
 最後に root ノードを含む bag へ根を付け替える(DP の終端条件のため)。
+
+タイの崩し方で分解の質(幅と DP の実行時間)が大きく変わる。同じ幅でも DP 時間は
+10倍以上ばらつくため、seed は `tune_decomposition.py` で DP を実測して選び、
+DECOMPOSITION_SEED に固定する(TS 版も同じ値を持つ)。どの seed でも分解は妥当で、
+DP の解の最適性は変わらない(変わるのは速度と、同点解のうちどれを選ぶか)。
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+
+# data.json (3.30) 用に tune_decomposition.py で選んだ値。リーグ更新時に選び直す
+DECOMPOSITION_SEED = 18
+
+
+def fnv1a32(s: str) -> int:
+    """32bit FNV-1a(UTF-8)。消去順のタイ崩し用。TS 版と同じ値を返す。"""
+    h = 0x811C9DC5
+    for b in s.encode():
+        h = ((h ^ b) * 0x01000193) & 0xFFFFFFFF
+    return h
 
 
 @dataclass(frozen=True)
@@ -22,10 +38,13 @@ class TreeDecomposition:
     width: int  # max |bag| - 1
 
 
-def build_decomposition(adj: dict[str, frozenset[str]], root: str) -> TreeDecomposition:
+def build_decomposition(
+    adj: dict[str, frozenset[str]], root: str, seed: int = DECOMPOSITION_SEED
+) -> TreeDecomposition:
     if root not in adj:
         raise ValueError(f"root {root} not in graph")
     nbrs: dict[str, set[str]] = {v: set(ns) for v, ns in adj.items()}
+    tie = {v: fnv1a32(f"{seed}:{v}") for v in adj}
 
     def fill_count(v: str) -> int:
         ns = nbrs[v]
@@ -40,7 +59,7 @@ def build_decomposition(adj: dict[str, frozenset[str]], root: str) -> TreeDecomp
     bag_nbrs: list[set[str]] = []  # 消去時点の近傍(親決定用)
     remaining = set(nbrs)
     while remaining:
-        v = min(remaining, key=lambda x: (fills[x], len(nbrs[x]), x))
+        v = min(remaining, key=lambda x: (fills[x], len(nbrs[x]), tie[x], x))
         ns = set(nbrs[v])
         order.append(v)
         bags.append(frozenset({v} | ns))

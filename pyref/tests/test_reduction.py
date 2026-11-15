@@ -27,17 +27,17 @@ def test_structure_invariants(g):
 
 
 def test_excluded_terminal_is_ignored(g):
-    t = "58043"  # Endless Tide
+    t = "30680"  # Apex Predators
     red = build(g, [t], excluded=[t])
     assert red.ignored_terminals == (t,)
     assert red.terminals == ()
 
 
 def test_unreachable_terminal_is_ignored(g):
-    # Endless Tide (58043) は次数1で、唯一の隣 47488 を除外すると到達不能になる
-    assert g.adj["58043"] == frozenset({"47488"})
-    red = build(g, ["58043"], excluded=["47488"])
-    assert red.ignored_terminals == ("58043",)
+    # Apex Predators (30680) は次数1で、唯一の隣 35180 を除外すると到達不能になる
+    assert g.adj["30680"] == frozenset({"35180"})
+    red = build(g, ["30680"], excluded=["35180"])
+    assert red.ignored_terminals == ("30680",)
 
 
 def test_root_terminal_is_dropped(g):
@@ -48,7 +48,7 @@ def test_root_terminal_is_dropped(g):
 
 def test_cannot_exclude_root(g):
     with pytest.raises(ValueError):
-        build(g, ["58043"], excluded=[g.root])
+        build(g, ["30680"], excluded=[g.root])
 
 
 def test_unknown_id_rejected(g):
@@ -58,11 +58,11 @@ def test_unknown_id_rejected(g):
 
 def test_adjacent_terminal_contraction(g):
     # 隣接する2つの terminal は1つの代表(最小id)へ潰れ、merged に成分が残る
-    red = build(g, ["58043", "47488"])  # Endless Tide とその唯一の隣
+    red = build(g, ["30680", "35180"])  # Apex Predators とその唯一の隣
     assert len(red.terminals) == 1
     rep = red.terminals[0]
-    assert rep == min("58043", "47488")
-    assert red.merged[rep] == frozenset({"58043", "47488"})
+    assert rep == min("30680", "35180")
+    assert red.merged[rep] == frozenset({"30680", "35180"})
 
 
 def test_terminals_merged_into_root(g):

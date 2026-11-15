@@ -46,13 +46,13 @@ it("single terminal equals BFS distance", { timeout: 120_000 }, () => {
 });
 
 it("exclusion changes solution", { timeout: 60_000 }, () => {
-  const t = "58043"; // Endless Tide: 唯一の隣 47488 を経由する必要がある
+  const t = "30680"; // Apex Predators: 唯一の隣 35180 を経由する必要がある
   const base = solve(highs, g, [t]);
-  expect(base.nodes.has("47488")).toBe(true);
-  const res = solve(highs, g, [t], { excluded: ["47488"] });
+  expect(base.nodes.has("35180")).toBe(true);
+  const res = solve(highs, g, [t], { excluded: ["35180"] });
   expect(res.ignoredTerminals).toEqual([t]);
   expect(res.points).toBe(0); // terminalが無視され、何も取らない
-  expect(validate(g, res, [t], ["47488"])).toEqual([]);
+  expect(validate(g, res, [t], ["35180"])).toEqual([]);
 });
 
 it("exclusion forces detour", { timeout: 120_000 }, () => {
@@ -81,28 +81,28 @@ it("exclusion forces detour", { timeout: 120_000 }, () => {
 
 // pyref 実行結果の埋め込み(照合オラクル)。ノード集合は同点最適が複数ありうるため
 // 比較せず、points / status / ignoredTerminals のみ検証する。
-// 生成: .venv/bin/python -c "from atlasopt import load, ilp_reduced; ..."(2026-08-12)
+// 生成: .venv/bin/python -c "from atlasopt import load, ilp_reduced; ..."
 const GOLDENS = [
   {
-    name: "Endless Tide 単体",
-    terminals: ["58043"],
+    name: "Apex Predators 単体",
+    terminals: ["30680"],
     excluded: [] as string[],
-    points: 19,
+    points: 15,
     ignored: [] as string[],
   },
   {
     name: "bench seed42 K=10 相当",
-    terminals: "5515,17982,11349,62028,28029,26020,25151,20107,61918,16908".split(","),
+    terminals: "57163,1670,11313,63533,28477,26437,24679,1928,6220,16298".split(","),
     excluded: [] as string[],
-    points: 81,
+    points: 70,
     ignored: [] as string[],
   },
   {
     name: "除外で terminal 1つが無視されるケース",
-    terminals: ["58043", "5515"],
-    excluded: ["47488"],
-    points: 35,
-    ignored: ["58043"],
+    terminals: ["30680", "57163"],
+    excluded: ["35180"],
+    points: 13,
+    ignored: ["30680"],
   },
 ];
 

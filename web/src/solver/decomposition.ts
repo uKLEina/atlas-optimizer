@@ -3,9 +3,22 @@
  * pyref/atlasopt/decomposition.py の移植(あちらが仕様原本)。
  *
  * 消去順・親の決め方・根の付け替えまで pyref と決定的に一致させている
- * (タイは (fill, degree, id) の辞書式。id 比較は ASCII なので Python と同順)。
+ * (タイは (fill, degree, fnv1a32(`${seed}:${id}`), id) の辞書式。id 比較は ASCII なので
+ * Python と同順)。seed の選び方は pyref/atlasopt/decomposition.py を参照。
  * 分解はグラフ構造のみに依存するため worker 初期化時に一度計算すればよい。
  */
+
+/** pyref の DECOMPOSITION_SEED と同じ値(リーグ更新時に両方を更新する) */
+export const DECOMPOSITION_SEED = 18;
+
+/** 32bit FNV-1a(UTF-8)。pyref の fnv1a32 と同じ値を返す */
+export function fnv1a32(s: string): number {
+  let h = 0x811c9dc5;
+  for (const b of new TextEncoder().encode(s)) {
+    h = Math.imul(h ^ b, 0x01000193) >>> 0;
+  }
+  return h;
+}
 
 export interface TreeDecomposition {
   /** 各 bag の頂点(昇順) */
@@ -19,10 +32,16 @@ export interface TreeDecomposition {
 
 type Adj = ReadonlyMap<string, ReadonlySet<string>>;
 
-export function buildDecomposition(adj: Adj, root: string): TreeDecomposition {
+export function buildDecomposition(
+  adj: Adj,
+  root: string,
+  seed: number = DECOMPOSITION_SEED,
+): TreeDecomposition {
   if (!adj.has(root)) throw new Error(`root ${root} not in graph`);
   const nbrs = new Map<string, Set<string>>();
   for (const [v, ns] of adj) nbrs.set(v, new Set(ns));
+  const tie = new Map<string, number>();
+  for (const v of adj.keys()) tie.set(v, fnv1a32(`${seed}:${v}`));
 
   const fillCount = (v: string): number => {
     const ns = nbrs.get(v)!;
@@ -44,7 +63,7 @@ export function buildDecomposition(adj: Adj, root: string): TreeDecomposition {
   const bagNbrs: Set<string>[] = [];
   const remaining = new Set(nbrs.keys());
   while (remaining.size > 0) {
-    // (fill, degree, id) の辞書式最小(id で全順序なので一意)
+    // (fill, degree, tie, id) の辞書式最小(id で全順序なので一意)
     let v: string | null = null;
     for (const x of remaining) {
       if (v === null) {
@@ -53,9 +72,23 @@ export function buildDecomposition(adj: Adj, root: string): TreeDecomposition {
       }
       const fx = fills.get(x)!;
       const fv = fills.get(v)!;
+      if (fx !== fv) {
+        if (fx < fv) v = x;
+        continue;
+      }
       const dx = nbrs.get(x)!.size;
       const dv = nbrs.get(v)!.size;
-      if (fx < fv || (fx === fv && (dx < dv || (dx === dv && x < v)))) v = x;
+      if (dx !== dv) {
+        if (dx < dv) v = x;
+        continue;
+      }
+      const tx = tie.get(x)!;
+      const tv = tie.get(v)!;
+      if (tx !== tv) {
+        if (tx < tv) v = x;
+        continue;
+      }
+      if (x < v) v = x;
     }
     const ns = new Set(nbrs.get(v!)!);
     order.push(v!);

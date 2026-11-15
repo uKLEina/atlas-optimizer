@@ -76,8 +76,8 @@ export class Panel {
   private update(): void {
     const { state } = this;
     const res = state.result;
-    const base = this.data.points?.totalPoints ?? 138;
-    // 解に Unwavering Vision 等が含まれるなら予算表示もその分増やす
+    const base = this.data.points?.totalPoints ?? 150;
+    // 解にボーナスノードが含まれるなら予算表示もその分増やす
     const total = effectiveTotal(base, this.bonusPoints, res?.nodes);
     const points = res?.points ?? 0;
     this.pointsEl.textContent = String(points);

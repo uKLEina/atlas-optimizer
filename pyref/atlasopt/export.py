@@ -4,7 +4,7 @@
 確認済み(詳細は DESIGN.md)。全てリトルエンディアン:
 
   u16 serializationVersion = 5
-  u16 treeVersion            (28 = PoE 3.29.0)
+  u16 treeVersion            (30 = PoE 3.30.0)
   u8  isPoE2 = 0
   u16 選択ノード数
   ノード数 × u16 ノードID    (GGGのskill id = data.jsonのキー)
@@ -21,12 +21,12 @@ import base64
 import gzip
 import struct
 
-TREE_VERSION_3_29 = 28
+TREE_VERSION = 30
 _SERIALIZATION_VERSION = 5
 _BASE_URL = "https://poeplanner.com/atlas-tree/"
 
 
-def encode_url(node_ids, tree_version: int = TREE_VERSION_3_29, notes: str = "") -> str:
+def encode_url(node_ids, tree_version: int = TREE_VERSION, notes: str = "") -> str:
     ids = sorted(int(n) for n in node_ids)
     buf = bytearray()
     buf += struct.pack("<HH", _SERIALIZATION_VERSION, tree_version)

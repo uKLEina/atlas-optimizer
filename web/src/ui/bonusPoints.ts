@@ -1,5 +1,5 @@
 /**
- * 取得するとポイント予算が増えるノード(Unwavering Vision の +20 等)。
+ * 取得するとポイント予算が増えるノード。
  * "Grants N Atlas Passive Skill Points" の stat テキストから抽出する
  * (id 直書きしない。リーグ更新・同種ノード追加に追従するため)。
  */

@@ -5,13 +5,12 @@
  *   0. ユーザが指定したノードが属する Mastery グループのノード(「ただし」ルール)
  *   1. Mastery グループに属さない: increased effect of Explicit Modifiers
  *   2. 同: increased Rarity of Items
- *   3. 同: increased Quantity of Items
- *   4. 同: increased Scarabs found
- *   5. 同: increased Maps found
- *   6. 同: その他
- *   7. 指定と無関係な Mastery グループのノード(なるべく通らない)
+ *   3. 同: increased Threads found
+ *   4. 同: increased Maps found
+ *   5. 同: その他
+ *   6. 指定と無関係な Mastery グループのノード(なるべく通らない)
  *
- * 重みは整数ティア(0〜7)そのもの。2フェーズ辞書式(ilpReduced 参照)なので
+ * 重みは整数ティア(0〜6)そのもの。2フェーズ辞書式(ilpReduced 参照)なので
  * 重みは主目的に混ざらず、スケールは相対比較にしか使われない。
  * 整数にするのはフェーズ2の目的関数の整数性(=ソルバーの枝刈り)のため。
  * 複数 stat を持つノードは最も優先度の高い(小さい)tier を採用する。
@@ -22,17 +21,17 @@ import type { AtlasData, AtlasGraph } from "../data/graph";
 const TRAVEL_TIERS: readonly (readonly [RegExp, number])[] = [
   [/increased effect of Explicit Modifiers on your Maps/i, 1],
   [/increased Rarity of Items found in your Maps/i, 2],
-  [/increased Quantity of Items found in your Maps/i, 3],
-  [/increased Scarabs found in your Maps/i, 4],
-  [/increased Maps found in your Maps/i, 5],
+  // stat 原文は "increased [Thread|Threads] found" のようにリンク記法を含む
+  [/increased (?:\[Thread\|)?Threads\]? found in your Maps/i, 3],
+  [/increased Maps found in your Maps/i, 4],
 ];
-const TIER_OTHER = 6;
-const TIER_INACTIVE_MASTERY = 7;
+const TIER_OTHER = 5;
+const TIER_INACTIVE_MASTERY = 6;
 
 export class TiebreakIndex {
   /** ノード → 属する Mastery グループ id(Mastery を持つグループのみ) */
   private readonly masteryGroupOf = new Map<string, number>();
-  /** Mastery グループに属さないノード → tier(1〜6) */
+  /** Mastery グループに属さないノード → tier(1〜5) */
   private readonly travelTier = new Map<string, number>();
 
   constructor(data: AtlasData, g: AtlasGraph) {

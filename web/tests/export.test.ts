@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
-import { decodeUrl, encodeUrl } from "../src/export/poeplanner";
+import { decodeUrl, encodeUrl, TREE_VERSION } from "../src/export/poeplanner";
 import { mulberry32, sample } from "./helpers/prng";
 
-// セッション中にPoE Plannerで実際に開けることを確認したURL(スタート+隣接2ノード)
+// PoE Planner で実際に開けることを確認した 3.29 のURL(スタート+隣接2ノード)
 const KNOWN_URL =
   "https://poeplanner.com/atlas-tree/BQAcAAADAHVxT_fEphQAH4sIAAAAAAAC_wMAAAAAAAAAAAA=";
 
@@ -14,7 +14,7 @@ it("roundtrip", () => {
   const d = decodeUrl(url);
   expect(d.nodeIds).toEqual([...ids].sort((a, b) => a - b));
   expect(d.serializationVersion).toBe(5);
-  expect(d.treeVersion).toBe(28);
+  expect(d.treeVersion).toBe(TREE_VERSION);
   expect(d.isPoe2).toBe(false);
   expect(d.notes).toBe("");
 });

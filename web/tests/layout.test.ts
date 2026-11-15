@@ -5,15 +5,16 @@ import { loadRawData } from "./helpers/data";
 const data = loadRawData();
 const layout = buildLayout(data);
 
-it("座標式ゴールデン(Python独立実装で再計算した6ノード。16/40軌道の特殊角度表込み)", () => {
-  // 63311/44775 は orbit 3(16スロット、非等間隔)。idx 5 → 120°, idx 11 → 240°
+it("座標式ゴールデン(Python独立実装で計算した6ノード。16/40軌道の特殊角度表込み)", () => {
+  // 1980/3204 は16スロット軌道(非等間隔)。idx 5 → 120°, idx 11 → 240°
+  // 38084/19675 は40スロット軌道(非等間隔)。idx 4 → 40°, idx 15 → 135°
   const expected: Record<string, [number, number]> = {
-    "29045": [-0.39, 0.23],
-    "63311": [-908.91, -511.69],
-    "42692": [-423.38, -732.42],
-    "55117": [422.61, -732.42],
-    "64048": [-1.66, -926.92],
-    "44775": [905.82, -522.26],
+    "29045": [42.53, -6724.81],
+    "55117": [-376.57, -6724.81],
+    "1980": [3818.16, -5459.34],
+    "3204": [-6330.02, -8276.87],
+    "38084": [-1399.44, -918.96],
+    "19675": [-1367.73, -192.7],
   };
   for (const [id, [x, y]] of Object.entries(expected)) {
     const p = layout.positions.get(id);
@@ -28,9 +29,9 @@ it("全実ノードに座標がある(擬似rootは無い)", () => {
   expect(layout.positions.has("root")).toBe(false);
 });
 
-it("エッジは1000本(1003 − Wormholeペア3本)、重複なし、弧は諸元を持つ", () => {
-  // Wormhole 同士の長距離辺(3ペア)は描画しない仕様
-  expect(layout.edges.length).toBe(1000);
+it("エッジは1048本(1050 − Wormholeペア2本)、重複なし、弧は諸元を持つ", () => {
+  // Wormhole 同士の長距離辺(2ペア)は描画しない仕様
+  expect(layout.edges.length).toBe(1048);
   const seen = new Set<string>();
   let arcs = 0;
   for (const e of layout.edges) {
@@ -56,8 +57,8 @@ it("エッジは1000本(1003 − Wormholeペア3本)、重複なし、弧は諸�
 
 it("世界範囲が探索実測と整合", () => {
   const b = layout.bounds;
-  expect(b.minX).toBeCloseTo(-5843.5, 0);
-  expect(b.maxX).toBeCloseTo(5861.2, 0);
-  expect(b.minY).toBeCloseTo(-10833.1, 0);
-  expect(b.maxY).toBeCloseTo(0.23, 0);
+  expect(b.minX).toBeCloseTo(-6868.03, 0);
+  expect(b.maxX).toBeCloseTo(6953.11, 0);
+  expect(b.minY).toBeCloseTo(-14235.1, 0);
+  expect(b.maxY).toBeCloseTo(604.37, 0);
 });

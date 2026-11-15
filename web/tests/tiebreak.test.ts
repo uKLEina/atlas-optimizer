@@ -90,12 +90,11 @@ it("travel node のカテゴリ序列が指定どおり", () => {
   const patterns = [
     /increased effect of Explicit Modifiers on your Maps/,
     /increased Rarity of Items found in your Maps/,
-    /increased Quantity of Items found in your Maps/,
-    /increased Scarabs found in your Maps/,
+    /increased (?:\[Thread\|)?Threads\]? found in your Maps/,
     /increased Maps found in your Maps/,
   ];
   const reps = patterns.map((re, i) => {
-    // 複数カテゴリ持ち(例: Item Quantity and Rarity)は上位 tier になるため、
+    // 複数カテゴリ持ち(例: Mod Effect と Rarity の両方)は上位 tier になるため、
     // 代表には「当該カテゴリのみ」を持つノードを選ぶ
     const higher = patterns.slice(0, i);
     const id = findNode((id) => {
@@ -111,13 +110,13 @@ it("travel node のカテゴリ序列が指定どおり", () => {
   for (const { id, expectedTier } of reps) {
     expect(neutral.get(id), id).toBe(expectedTier);
   }
-  // カテゴリ外の travel node(tier 6)も存在する
-  expect(() => findNode((id) => !inMasteryGroup(id) && neutral.get(id) === 6)).not.toThrow();
+  // カテゴリ外の travel node(tier 5)も存在する
+  expect(() => findNode((id) => !inMasteryGroup(id) && neutral.get(id) === 5)).not.toThrow();
 });
 
-it("Mastery グループのノードは回避(tier 7)、指定すると当該グループ全体が最優先(重み0)", () => {
+it("Mastery グループのノードは回避(tier 6)、指定すると当該グループ全体が最優先(重み0)", () => {
   const member = findNode((id) => inMasteryGroup(id));
-  expect(neutral.get(member)).toBe(7);
+  expect(neutral.get(member)).toBe(6);
 
   const grp = data.nodes[member]!.group;
   const active = index.weightsFor([member]);
@@ -129,5 +128,5 @@ it("Mastery グループのノードは回避(tier 7)、指定すると当該グ
   }
   // 無関係の mastery グループは引き続き回避
   const otherMember = findNode((id) => inMasteryGroup(id) && data.nodes[id]?.group !== grp);
-  expect(active.get(otherMember)).toBe(7);
+  expect(active.get(otherMember)).toBe(6);
 });

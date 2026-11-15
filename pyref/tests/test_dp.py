@@ -99,11 +99,11 @@ def test_diamond_tiebreak_exact():
 
 def test_ignored_terminals(g, td):
     # 除外された terminal・到達不能になった terminal は無視される(reduction と同じ意味論)
-    res = dp.solve(g, ["58043"], excluded=["58043"], td=td)
-    assert res.ignored_terminals == ("58043",)
+    res = dp.solve(g, ["30680"], excluded=["30680"], td=td)
+    assert res.ignored_terminals == ("30680",)
     assert res.points == 0
-    res2 = dp.solve(g, ["58043"], excluded=["47488"], td=td)
-    assert res2.ignored_terminals == ("58043",)
+    res2 = dp.solve(g, ["30680"], excluded=["35180"], td=td)
+    assert res2.ignored_terminals == ("30680",)
 
 
 def test_deterministic(g, td):
@@ -116,4 +116,4 @@ def test_deterministic(g, td):
 
 def test_weight_validation(g, td):
     with pytest.raises(ValueError):
-        dp.solve(g, ["58043"], node_weights={"58043": -1}, td=td)
+        dp.solve(g, ["30680"], node_weights={"30680": -1}, td=td)

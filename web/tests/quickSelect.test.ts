@@ -8,9 +8,9 @@ const data = loadRawData();
 const g = loadGraph();
 const sets = new Map(buildQuickSets(data, g).map((s) => [s.key, s]));
 
-it("Map Mod Effect: minor 16個のみ(Notable の Multiplying/Mounting Modifiers は含まない)", () => {
+it("Map Mod Effect: minor 8個のみ(Notable の Multiplying/Mounting Modifiers は含まない)", () => {
   const s = sets.get("modEffect")!;
-  expect(s.ids.length).toBe(16);
+  expect(s.ids.length).toBe(8);
   for (const id of s.ids) {
     const nd = data.nodes[id]!;
     expect(nd.isNotable ?? false).toBe(false);
@@ -20,16 +20,6 @@ it("Map Mod Effect: minor 16個のみ(Notable の Multiplying/Mounting Modifiers
   }
   expect(s.ids).not.toContain("30266"); // Multiplying Modifiers
   expect(s.ids).not.toContain("34393"); // Mounting Modifiers
-});
-
-it("Item Quantity: minor 15個", () => {
-  const s = sets.get("quantity")!;
-  expect(s.ids.length).toBe(15);
-  for (const id of s.ids) {
-    expect(
-      data.nodes[id]!.stats!.some((t) => t.includes("Quantity of Items found in your Maps")),
-    ).toBe(true);
-  }
 });
 
 it.each([
@@ -66,9 +56,9 @@ it("Maven: Chisel 2 + Witness minor 4 + The Most Toys + Destructive Play = 8個"
   ]);
 });
 
-it("Final Map Boss: 7個。Destructive Play は含まず、名指しの2 Notable は含む", () => {
+it("Final Map Boss: 9個。Destructive Play は含まず、名指しの2 Notable は含む", () => {
   const s = sets.get("mapBoss")!;
-  expect(s.ids.length).toBe(7);
+  expect(s.ids.length).toBe(9);
   expect(s.ids).not.toContain("34384"); // Destructive Play(Maven セットの担当)
   expect(s.ids).toContain("18476"); // Conquered Conquerors
   expect(s.ids).toContain("34352"); // Significant Troves

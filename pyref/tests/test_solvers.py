@@ -64,13 +64,13 @@ def test_reduced_matches_naive(g):
 
 
 def test_exclusion_changes_solution(g):
-    t = "58043"  # Endless Tide: 唯一の隣 47488 を経由する必要がある
+    t = "30680"  # Apex Predators: 唯一の隣 35180 を経由する必要がある
     base = ilp_reduced.solve(g, [t])
-    assert "47488" in base.nodes
-    res = ilp_reduced.solve(g, [t], excluded=["47488"])
+    assert "35180" in base.nodes
+    res = ilp_reduced.solve(g, [t], excluded=["35180"])
     assert res.ignored_terminals == (t,)
     assert res.points == 0  # terminalが無視され、何も取らない
-    assert not validate(g, res, [t], excluded=["47488"])
+    assert not validate(g, res, [t], excluded=["35180"])
 
 
 def test_exclusion_forces_detour(g):

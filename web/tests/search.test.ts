@@ -12,12 +12,12 @@ it("名前の部分一致(大文字小文字無視)", () => {
 });
 
 it("stat テキストにも一致する", () => {
-  const hits = searchNodes(index, "Quantity of Items found in your Maps");
-  expect(hits.size).toBeGreaterThanOrEqual(15); // Item Quantity の minor 15個+同statを持つノード
+  const hits = searchNodes(index, "Rarity of Items found in your Maps");
+  expect(hits.size).toBeGreaterThanOrEqual(13); // Item Rarity の minor 13個
   for (const id of hits) {
     const nd = data.nodes[id]!;
     const text = [nd.name ?? "", ...(nd.stats ?? [])].join("\n").toLowerCase();
-    expect(text).toContain("quantity of items found in your maps");
+    expect(text).toContain("rarity of items found in your maps");
   }
 });
 

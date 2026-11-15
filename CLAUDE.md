@@ -29,16 +29,17 @@ Path of Exile の Atlas Tree ポイント配分を**厳密解**で最適化す�
   生成URLが実際にサイトで開けること・ポイント数表示が一致することはユーザが実地検証済み
 - 素朴なILP定式化(縮約なし)は「解は出るが最適性証明が終わらない」ことを実測済み。
   縮約+強化制約が本質(DESIGN.md「不採用とした選択肢」参照)
-- グラフは treewidth ≤ 7(min-fill 実測)。温存していた treewidth DP は
+- グラフは treewidth ≤ 8(3.30、min-fill 実測)。消去順のタイの崩し方で DP 時間が10倍以上変わるため、
+  seed を `pyref/tune_decomposition.py` で実測して選んでいる(DESIGN.md「分解」)。温存していた treewidth DP は
   フェーズ3で採用済み。ILP 2種は照合オラクルとしてテスト・fuzz・crosscheck 生成に残る
 
 ## コマンド
 
 ```sh
 uv pip install --python .venv/bin/python -e pyref/ pytest   # セットアップ
-.venv/bin/python -m atlasopt solve --terminals "Endless Tide"
+.venv/bin/python -m atlasopt solve --terminals "Apex Predators"
 .venv/bin/python -m atlasopt bench
-cd pyref && ../.venv/bin/python -m pytest                    # 42件、~25秒
+cd pyref && ../.venv/bin/python -m pytest                    # 44件、~40秒
 cd pyref && ../.venv/bin/python fuzz.py --cases 100          # 乱数照合、~2分
 ```
 

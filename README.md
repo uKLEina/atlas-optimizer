@@ -14,15 +14,15 @@ Path of Exile の Atlas Passive Tree のポイント配分を**厳密解**で最
 
 - **ツリー描画 + 3状態クリック**: 指定 › 除外 › 解除。Mastery クリックで同名クラスタの
   Notable を一括トグル。除外で到達不能になった指定は無視リストに表示(エラーにしない)
-- **自動最適化**: 指定を変えるたびに Web Worker が即座に解き直す(1回 ~0.1 秒)。
+- **自動最適化**: 指定を変えるたびに Web Worker が即座に解き直す(1回 0.1〜0.5 秒)。
   最適解が出ると `✅ Optimal` バッジと消費ポイント数を表示
 - **Quick select**: ファーム定番セットのワンクリック選択
-  (Map Mod Effect / Item Quantity / Searing Exarch / Eater of Worlds / Maven / Final Map Boss)
+  (Map Mod Effect / Searing Exarch / Eater of Worlds / Maven / Final Map Boss)
 - **検索**: 名前・stat テキストの部分一致でノードをハイライト
 - **同点最適解のタイブレーク**: 同じポイント数なら「指定した Mastery のクラスタ →
-  汎用 travel node(Mod Effect › Rarity › Quantity › Scarab › Maps)」の順で
+  汎用 travel node(Mod Effect › Rarity › Threads › Maps)」の順で
   直感的なルートを選ぶ(厳密最適性は不変)
-- **Unwavering Vision 対応**: 取得時はポイント予算表示が 138 → 158 に自動で変わる
+- **ボーナスポイント対応**: 取得するとポイントが増えるノード(`Grants N Atlas Passive Skill Points`)を解に含むと、予算表示がその分だけ自動で増える
 - **PoE Planner エクスポート**: 現在の配置を [PoE Planner](https://poeplanner.com) の
   URL として出力(クリップボードにコピーして新規タブで開く)
 
@@ -31,7 +31,7 @@ Path of Exile の Atlas Passive Tree のポイント配分を**厳密解**で最
 - ✅ **フェーズ1**: Python リファレンス実装(`pyref/`)— CLI で動作、検証済み
 - ✅ **フェーズ2**: ブラウザ完結の Web UI(TypeScript + Vite)— GitHub Pages に公開、
   master への push で自動デプロイ
-- ✅ **フェーズ3**: ソルバーを**木分解 Steiner DP** に置換 — 全ケース 0.1 秒級・
+- ✅ **フェーズ3**: ソルバーを**木分解 Steiner DP** に置換 — 全ケース 0.5 秒以下・
   決定的・タイブレークまで大域厳密。WASM 依存も撤廃(バンドル 336KB)
 
 ```sh
@@ -55,13 +55,13 @@ uv pip install --python .venv/bin/python -e pyref/
 
 ```sh
 # ノードID または完全一致の名前で「取りたいノード」を指定
-.venv/bin/python -m atlasopt solve --terminals "Endless Tide,Refiner's Bargain"
+.venv/bin/python -m atlasopt solve --terminals "Apex Predators,Heart of the Grove"
 
 # 「このノードは取らない」という除外指定
-.venv/bin/python -m atlasopt solve --terminals "Endless Tide" --exclude 47488
+.venv/bin/python -m atlasopt solve --terminals "Apex Predators" --exclude 35180
 
 # ソルバー切替(既定は dp。reduced/naive は ILP 系の照合オラクル)
-.venv/bin/python -m atlasopt solve --terminals "Endless Tide" --solver reduced
+.venv/bin/python -m atlasopt solve --terminals "Apex Predators" --solver reduced
 
 # ベンチマーク(DP と ILP の両方を実行し一致も確認)
 .venv/bin/python -m atlasopt bench
@@ -72,8 +72,8 @@ uv pip install --python .venv/bin/python -e pyref/
 ## 仕組み
 
 問題は**ルート付き・ノード重み Steiner 木問題**(NP困難)。ただし Atlas Tree の
-グラフ(約900ノード・約1000辺)は「巨大な木 + 中央の網1枚 + 小サイクル約30個」という
-構造で **treewidth ≤ 7** に収まるため、木分解上の動的計画法で厳密解が
+グラフ(約970ノード・約1050辺)は木に近い構造で **treewidth ≤ 8** に収まるため、
+木分解上の動的計画法で厳密解が
 多項式時間で得られる。DP の値を (ポイント数, タイブレーク重み) の辞書式ペアに
 することで、最適化と経路選好が1パスで両方とも大域厳密に決まる。
 前段には隣接 terminal 縮約(クラスタまとめ指定を1点に潰す、厳密性不変)を挟む。

@@ -3,10 +3,10 @@ from atlasopt.graph import reachable_from
 
 
 def test_shape(g):
-    # data.json (3.29) の実測値。リーグ更新でdata.jsonを差し替えたら要更新
-    assert len(g.adj) == 903
-    assert sum(len(s) for s in g.adj.values()) // 2 == 1003
-    assert len(g.mastery_notables) == 126
+    # data.json (3.30) の実測値。リーグ更新でdata.jsonを差し替えたら要更新
+    assert len(g.adj) == 967
+    assert sum(len(s) for s in g.adj.values()) // 2 == 1050
+    assert len(g.mastery_notables) == 149
 
 
 def test_root(g):
@@ -33,17 +33,16 @@ def test_adjacency_symmetric(g):
 
 
 def test_mastery_notables(g):
-    # Bestiary グループの例: Notable 5個(データ確認済みの実測値)
+    # Settlers of Kalguur グループ(43178)の例: Notable 5個(データ確認済みの実測値)。
+    # 同名 Mastery が複数のクラスタにあるため id で指定する
     import json
 
     from atlasopt.graph import _default_data
 
     raw = json.loads(_default_data().read_text())
-    bestiary = next(
-        k for k, v in raw["nodes"].items() if v.get("isMastery") and v["name"] == "Bestiary"
-    )
-    notables = g.mastery_notables[bestiary]
+    assert raw["nodes"]["43178"]["name"] == "Settlers of Kalguur"
+    notables = g.mastery_notables["43178"]
     assert len(notables) == 5
     assert all(g.info[n].get("isNotable") for n in notables)
-    # Notableを持たないmasteryグループは7つ(DESIGN.md)
-    assert sum(1 for v in g.mastery_notables.values() if not v) == 7
+    # Notableを持たないmasteryグループは4つ
+    assert sum(1 for v in g.mastery_notables.values() if not v) == 4

@@ -3,15 +3,25 @@ import { buildBonusPoints, effectiveTotal } from "../src/ui/bonusPoints";
 import { loadRawData } from "./helpers/data";
 
 const data = loadRawData();
-const bonus = buildBonusPoints(data);
 
-it("ボーナスノードは Unwavering Vision(65225、+20)のみ", () => {
+it("data.json (3.30) にボーナスノードは無い", () => {
+  expect(buildBonusPoints(data).size).toBe(0);
+});
+
+it("stat テキストからボーナスを抽出する", () => {
+  const bonus = buildBonusPoints({
+    ...data,
+    nodes: {
+      ...data.nodes,
+      "65225": { ...data.nodes["65225"]!, stats: ["Grants 20 Atlas Passive Skill Points"] },
+    },
+  });
   expect([...bonus.entries()]).toEqual([["65225", 20]]);
-  expect(data.nodes["65225"]!.name).toBe("Unwavering Vision");
 });
 
 it("effectiveTotal: 解に含まれる時だけ予算に加算する", () => {
-  expect(effectiveTotal(138, bonus, undefined)).toBe(138);
-  expect(effectiveTotal(138, bonus, new Set(["29045"]))).toBe(138);
-  expect(effectiveTotal(138, bonus, new Set(["29045", "65225"]))).toBe(158);
+  const bonus = new Map([["65225", 20]]);
+  expect(effectiveTotal(150, bonus, undefined)).toBe(150);
+  expect(effectiveTotal(150, bonus, new Set(["29045"]))).toBe(150);
+  expect(effectiveTotal(150, bonus, new Set(["29045", "65225"]))).toBe(170);
 });

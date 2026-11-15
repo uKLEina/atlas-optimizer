@@ -16,7 +16,7 @@ const multiCluster = [...index.siblings.entries()].find(
 
 it("3状態巡回: none → terminal → excluded → none", () => {
   const s = newState();
-  const id = "58043";
+  const id = "30680";
   expect(s.markOf(id)).toBe("none");
   s.cycle(id);
   expect(s.markOf(id)).toBe("terminal");
@@ -80,9 +80,9 @@ it("マーク変更でのみ onMarksChange が発火する", () => {
   let any = 0;
   s.onMarksChange(() => marks++);
   s.subscribe(() => any++);
-  s.cycle("58043");
+  s.cycle("30680");
   expect(marks).toBe(1);
-  s.setHover("47488");
+  s.setHover("35180");
   s.setSolving();
   expect(marks).toBe(1); // hover/solving では発火しない
   expect(any).toBeGreaterThan(1);
