@@ -4,8 +4,8 @@ from atlasopt.graph import reachable_from
 
 def test_shape(g):
     # data.json (3.30) の実測値。リーグ更新でdata.jsonを差し替えたら要更新
-    assert len(g.adj) == 967
-    assert sum(len(s) for s in g.adj.values()) // 2 == 1050
+    assert len(g.adj) == 969
+    assert sum(len(s) for s in g.adj.values()) // 2 == 1052
     assert len(g.mastery_notables) == 149
 
 
@@ -44,5 +44,5 @@ def test_mastery_notables(g):
     notables = g.mastery_notables["43178"]
     assert len(notables) == 5
     assert all(g.info[n].get("isNotable") for n in notables)
-    # Notableを持たないmasteryグループは4つ
-    assert sum(1 for v in g.mastery_notables.values() if not v) == 4
+    # Notableを持たないmasteryグループは3つ
+    assert sum(1 for v in g.mastery_notables.values() if not v) == 3

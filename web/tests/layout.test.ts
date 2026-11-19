@@ -29,9 +29,9 @@ it("全実ノードに座標がある(擬似rootは無い)", () => {
   expect(layout.positions.has("root")).toBe(false);
 });
 
-it("エッジは1048本(1050 − Wormholeペア2本)、重複なし、弧は諸元を持つ", () => {
+it("エッジは1050本(1052 − Wormholeペア2本)、重複なし、弧は諸元を持つ", () => {
   // Wormhole 同士の長距離辺(2ペア)は描画しない仕様
-  expect(layout.edges.length).toBe(1048);
+  expect(layout.edges.length).toBe(1050);
   const seen = new Set<string>();
   let arcs = 0;
   for (const e of layout.edges) {
@@ -59,6 +59,6 @@ it("世界範囲が探索実測と整合", () => {
   const b = layout.bounds;
   expect(b.minX).toBeCloseTo(-6868.03, 0);
   expect(b.maxX).toBeCloseTo(6953.11, 0);
-  expect(b.minY).toBeCloseTo(-14235.1, 0);
+  expect(b.minY).toBeCloseTo(-14408.1, 0);
   expect(b.maxY).toBeCloseTo(604.37, 0);
 });
