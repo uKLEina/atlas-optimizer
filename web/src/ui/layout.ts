@@ -12,6 +12,11 @@
  *
  * 擬似ノード "root" は group 0(実在しない)を指すため捨てる。
  * 同グループ・同軌道(>0)のエッジは軌道弧、それ以外は直線として分類する。
+ *
+ * ただしノードの `connections: [{to, orbit}]` に載っている辺は、すべて直線で描く。
+ * connections は形状を個別に指定する欄で、orbit = 0 は直線(同軌道でも軌道弧にしない)、
+ * orbit = k ≠ 0 は半径 orbitRadii[k] 前後の弧を指す。弧の側と半径はデータから
+ * ゲーム内の見た目を再現できないため、直線で代用する。
  */
 
 import type { AtlasData } from "../data/graph";
@@ -99,6 +104,11 @@ export function buildLayout(data: AtlasData): TreeLayout {
   // エッジ収集(無向・重複排除)。mastery は装飾なので辺を張らない
   // (実データに in/out を持つ mastery が1個だけ存在する。グラフ層と同様に無視する)。
   // Wormhole 同士を結ぶ長距離辺も描画しない(ソルバーは使う。表示上の違和感対策)
+  const straight = new Set<string>();
+  for (const [nid, nd] of Object.entries(data.nodes)) {
+    for (const c of nd.connections ?? []) straight.add(edgeKey(nid, c.to));
+  }
+
   const edges: LayoutEdge[] = [];
   const seen = new Set<string>();
   for (const [nid, nd] of Object.entries(data.nodes)) {
@@ -109,10 +119,14 @@ export function buildLayout(data: AtlasData): TreeLayout {
       if (otherNode?.isMastery) continue;
       if (nd.isWormhole && otherNode?.isWormhole) continue;
       if (!positions.has(other) || !positions.has(nid)) continue;
-      const key = nid < other ? `${nid}|${other}` : `${other}|${nid}`;
+      const key = edgeKey(nid, other);
       if (seen.has(key)) continue;
       seen.add(key);
-      edges.push(classifyEdge(data, positions, nid, other));
+      edges.push(
+        straight.has(key)
+          ? { u: nid, v: other, kind: "line" }
+          : classifyEdge(data, positions, nid, other),
+      );
     }
   }
 
@@ -128,6 +142,10 @@ export function buildLayout(data: AtlasData): TreeLayout {
   }
 
   return { positions, edges, bounds: { minX, minY, maxX, maxY } };
+}
+
+function edgeKey(u: string, v: string): string {
+  return u < v ? `${u}|${v}` : `${v}|${u}`;
 }
 
 function classifyEdge(

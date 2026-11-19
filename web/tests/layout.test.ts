@@ -62,3 +62,28 @@ it("世界範囲が探索実測と整合", () => {
   expect(b.minY).toBeCloseTo(-14408.1, 0);
   expect(b.maxY).toBeCloseTo(604.37, 0);
 });
+
+function findEdge(u: string, v: string) {
+  const e = layout.edges.find((x) => (x.u === u && x.v === v) || (x.u === v && x.v === u));
+  expect(e, `${u}-${v}`).toBeDefined();
+  return e!;
+}
+
+it("connections に載っている辺は、すべて直線", () => {
+  let checked = 0;
+  for (const [nid, nd] of Object.entries(data.nodes)) {
+    for (const c of nd.connections ?? []) {
+      expect(findEdge(nid, c.to).kind, `${nid}-${c.to}`).toBe("line");
+      checked++;
+    }
+  }
+  expect(checked).toBe(38); // data.json (3.30.0c) の実測値
+});
+
+it("connections に載っている同軌道の辺も、軌道弧にしない", () => {
+  // Memory Tear Chance → Traumatic Experience(3ノードとも group 151 の軌道3。orbit 0 = 直線)
+  expect(findEdge("30254", "40503").kind).toBe("line");
+  expect(findEdge("53022", "40503").kind).toBe("line");
+  // connections に載っていない同軌道の辺は、従来どおり軌道弧
+  expect(findEdge("30254", "52277").kind).toBe("arc");
+});

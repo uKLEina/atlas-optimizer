@@ -31,6 +31,8 @@ export interface AtlasNode {
   grantedPassivePoints?: number;
   in?: string[];
   out?: string[];
+  /** 描画形状の個別指定(描画専用。グラフの辺は in/out から作る)。意味は ui/layout.ts */
+  connections?: { to: string; orbit: number }[];
   [key: string]: unknown;
 }
 
