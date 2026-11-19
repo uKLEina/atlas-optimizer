@@ -42,6 +42,13 @@ const RULES: readonly SetRule[] = [
       isMinor(nd) && stats.some((s) => /increased effect of Explicit Modifiers on your Maps/.test(s)),
   },
   {
+    key: "packSize",
+    label: "Pack Size",
+    // 素の "#% increased Pack Size in your Maps" のみ。
+    // 勢力・リーグ限定の Pack Size(Breach/Legion など)や "Magic Pack Size" は含まない
+    include: (nd, stats) => stats.some((s) => /^\d+% increased Pack Size in your Maps$/.test(s)),
+  },
+  {
     key: "exarch",
     label: "Searing Exarch",
     accent: "#e0563a",

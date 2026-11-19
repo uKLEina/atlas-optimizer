@@ -22,6 +22,18 @@ it("Map Mod Effect: minor 8個のみ(Notable の Multiplying/Mounting Modifiers 
   expect(s.ids).not.toContain("34393"); // Mounting Modifiers
 });
 
+it("Pack Size: 素の Map Pack Size minor 15個のみ(勢力・リーグ限定・Magic Pack Size は含まない)", () => {
+  const s = sets.get("packSize")!;
+  expect(s.ids.length).toBe(15);
+  for (const id of s.ids) {
+    expect(data.nodes[id]!.stats).toEqual([
+      expect.stringMatching(/^\d+% increased Pack Size in your Maps$/),
+    ]);
+  }
+  expect(s.ids).not.toContain("59989"); // Deep Bloodlines(Magic Pack Size)
+  expect(s.ids).not.toContain("63789"); // Breach Pack Size
+});
+
 it.each([
   ["exarch", "Searing Exarch", "54499"], // Baptised by Fire(double progress)
   ["eater", "Eater of Worlds", "8182"], // Etched by Acid(double progress)
