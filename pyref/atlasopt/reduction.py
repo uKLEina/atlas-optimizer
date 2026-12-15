@@ -10,7 +10,7 @@
    潰した成分は merged に記録して展開時に復元する
 4. 非terminalの葉を再帰的に刈り込み
 5. 非terminalの次数2ノードをチェーンごと重み付き辺に縮約(内部ノード数 = 辺重み)
-6. 平行辺は (w, eps) の辞書式最小のみ残す(w = ポイント数が主、
+6. 平行辺は (w, eps, 内部ノード列の昇順) の辞書式最小のみ残す(w = ポイント数が主、
    タイブレーク重み eps は同点時のみ。同一 w の平行チェーンの選択は
    ここで決まるため、eps を見ないとタイブレークが縮約段階で潰れてしまう)
 
@@ -121,8 +121,14 @@ def build(g: AtlasGraph, terminals, excluded=(), node_weights=None) -> ReducedGr
             continue
         # (w, eps) の辞書式比較: ポイント数が主、タイブレーク重みは同点時のみ。
         # 和で比べると eps が大きいときに w の優劣を覆しうる(厳密性が壊れる)
-        cost = (d["w"], d["eps"])
-        if not S.has_edge(u, v) or cost < (S[u][v]["w"], S[u][v]["eps"]):
+        # 同値の平行チェーンは内部ノード列(昇順)の辞書式最小を採る。反復順(ハッシュ順)に
+        # 依存させないため。pyref と TS で同じ縮約グラフになり、核・解のノード集合まで一致する
+        cost = (d["w"], d["eps"], tuple(sorted(d["path"])))
+        if not S.has_edge(u, v) or cost < (
+            S[u][v]["w"],
+            S[u][v]["eps"],
+            tuple(sorted(S[u][v]["path"])),
+        ):
             S.add_edge(u, v, w=d["w"], eps=d["eps"], path=d["path"])
 
     return ReducedGraph(

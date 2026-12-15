@@ -20,7 +20,9 @@ Path of Exile の Atlas Tree ポイント配分を**厳密解**で最適化す�
 
 - **フェーズ4進行中**: PoE2 パッシブツリー版(DESIGN.md「PoE2 パッシブツリー版」、ROADMAP.md)。
   データは submodule `vendor/poe2-skilltree-export`。ソルバーは `pruned_dp.py`
-  (双対上昇で証明付き刈り込み → 核グラフで `dp.py`)。オラクルは `ilp_mcf.py`
+  (双対上昇で証明付き刈り込み → 核グラフで `dp.py`)。オラクルは `ilp_mcf.py`。
+  Web は `web/poe2.html` + `web/src/poe2/`、TS ソルバーは `prunedDp.ts` / `dualAscent.ts`。
+  PoE2 の crosscheck fixture は `pyref/crosscheck_poe2.py` で再生成する
 
 ## 経緯の要点(DESIGN.mdに無いコンテキスト)
 

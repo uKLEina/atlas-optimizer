@@ -22,6 +22,13 @@ interface Request {
   weights?: Record<string, number>;
 }
 
+export interface SolverClientOptions {
+  /** worker の生成(既定は Atlas 用の ./worker.ts) */
+  createWorker?: () => Worker;
+  /** 生成直後に送る init メッセージ(既定は { type: "init", data }) */
+  initMessage?: unknown;
+}
+
 export class SolverClient {
   private active: Worker;
   private spare: Worker;
@@ -34,15 +41,18 @@ export class SolverClient {
     private readonly onResult: (r: SolveResult) => void,
     private readonly onError: (message: string) => void,
     private readonly onReady?: () => void,
+    private readonly options: SolverClientOptions = {},
   ) {
     this.active = this.spawn();
     this.spare = this.spawn();
   }
 
   private spawn(): Worker {
-    const w = new Worker(new URL("./worker.ts", import.meta.url), {
-      type: "module",
-    });
+    const w =
+      this.options.createWorker?.() ??
+      new Worker(new URL("./worker.ts", import.meta.url), {
+        type: "module",
+      });
     w.onmessage = (ev: MessageEvent<WorkerResponse>) => {
       const msg = ev.data;
       if (msg.type === "ready") {
@@ -67,7 +77,9 @@ export class SolverClient {
         this.spare = this.spawn();
       }
     };
-    w.postMessage({ type: "init", data: this.data } satisfies WorkerRequest);
+    w.postMessage(
+      this.options.initMessage ?? ({ type: "init", data: this.data } satisfies WorkerRequest),
+    );
     return w;
   }
 
@@ -91,6 +103,13 @@ export class SolverClient {
       excluded,
       weights,
     } satisfies WorkerRequest);
+  }
+
+  /** 両 worker を破棄する(PoE2 のクラス切り替えなどで作り直すとき) */
+  dispose(): void {
+    this.gen++;
+    this.active.terminate();
+    this.spare.terminate();
   }
 
   /** 未着手・進行中の要求を取り消す。進行中なら worker ごと破棄して CPU も解放する */

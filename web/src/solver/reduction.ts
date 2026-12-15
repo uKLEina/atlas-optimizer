@@ -10,7 +10,7 @@
  *    潰した成分は merged に記録して展開時に復元する
  * 4. 非terminalの葉を再帰的に刈り込み
  * 5. 非terminalの次数2ノードをチェーンごと重み付き辺に縮約(内部ノード数 = 辺重み)
- * 6. 平行辺は (w, eps) の辞書式最小のみ残す(w = ポイント数が主、
+ * 6. 平行辺は (w, eps, 内部ノード列の昇順) の辞書式最小のみ残す(w = ポイント数が主、
  *    タイブレーク重み eps は同点時のみ。同一 w の平行チェーンの選択は
  *    ここで決まるため、eps を見ないとタイブレークが縮約段階で潰れてしまう)
  *
@@ -49,6 +49,16 @@ interface MultiEdge {
   eps: number;
   path: string[];
   alive: boolean;
+}
+
+/** 内部ノード列を昇順に並べた配列同士の辞書式比較(pyref の tuple(sorted(path)) 比較と同じ) */
+function comparePaths(a: readonly string[], b: readonly string[]): number {
+  const x = [...a].sort();
+  const y = [...b].sort();
+  for (let i = 0; i < Math.min(x.length, y.length); i++) {
+    if (x[i]! !== y[i]!) return x[i]! < y[i]! ? -1 : 1;
+  }
+  return x.length - y.length;
 }
 
 export function build(
@@ -166,14 +176,20 @@ export function build(
     }
   }
 
-  // 平行辺は (w, eps) 辞書式最小のみ残して単純グラフ化(同値は先勝ち = pyref と同じ)。
+  // 平行辺は (w, eps, 内部ノード列の昇順) 辞書式最小のみ残して単純グラフ化。
+  // 最後のキーは反復順に依存させないため(pyref と縮約グラフ・核・解のノード集合まで一致させる)。
   // 和で比べると eps が大きいときに w の優劣を覆しうる(厳密性が壊れる)
   const simple = new Map<string, ReducedEdge>();
   for (const e of edges) {
     if (!e.alive || e.u === e.v) continue;
     const key = edgeKey(e.u, e.v);
     const prev = simple.get(key);
-    if (!prev || e.w < prev.w || (e.w === prev.w && e.eps < prev.eps)) {
+    if (
+      !prev ||
+      e.w < prev.w ||
+      (e.w === prev.w &&
+        (e.eps < prev.eps || (e.eps === prev.eps && comparePaths(e.path, prev.path) < 0)))
+    ) {
       const [u, v] = e.u < e.v ? [e.u, e.v] : [e.v, e.u];
       simple.set(key, { u, v, w: e.w, eps: e.eps, path: e.path });
     }

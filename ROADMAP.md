@@ -111,7 +111,12 @@ LP緩和が K とともに緩むこと、(b) タイブレーク(フェーズ2)�
    多品種フロー ILP オラクル(`ilp_mcf.py`)。CLI は `--tree poe2 --class <名前>`
 3. ✅ **pyref: 検証** — `fuzz_poe2.py` 100/100、`fuzz.py` に pruned_dp 層を追加して 100/100、
    pytest 59件
-4. ○ **TS: `poe2` ローダー・`dualAscent`・`prunedDp` の逐語移植**、crosscheck(PoE2 版 fixture)
-5. ○ **web: PoE2 ページ**(クラス選択、PoE2 ツリー描画、worker を prunedDp で)
+4. ✅ **TS: `poe2` ローダー・`dualAscent`・`prunedDp` の逐語移植** — crosscheck(`pyref/crosscheck_poe2.py`
+   → `web/tests/fixtures/crosscheck_poe2.json`)60/60 でノード集合まで完全一致。
+   そのために縮約の平行辺タイを「内部ノード列の昇順」で決めるよう pyref/TS 両方を修正
+   (以前は Python のハッシュ順に依存して実行ごとに同点解の選び方が変わっていた。ポイント数には影響なし)
+5. ✅ **web: PoE2 ページ**(`poe2.html` / `src/poe2/`)— クラス選択、本体ツリー描画(アイコン・弧)、
+   3状態クリック、検索、自動再計算、✅ Optimal バッジ。ブラウザ実測: 指定25個で 0.08 秒。
+   指定・除外はクラス切り替えで保持。エクスポートは未実装
 6. ○ Atlas 側の worker も prunedDp に切り替えるか判断(約50倍速い)
 7. ○ 後回し項目(アセンダンシー、Weapon Set、エクスポート)の要否をユーザと決める

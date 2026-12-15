@@ -285,3 +285,25 @@ button:disabled {
   font-size: 16px;
   z-index: 20;
 }
+
+/* PoE2 版: クラス選択 */
+#class-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #aab;
+}
+#class {
+  flex: 1;
+  background: #161a22;
+  color: #e6e6e6;
+  border: 1px solid #333a46;
+  border-radius: 6px;
+  padding: 4px 6px;
+  font: inherit;
+}
+.points-label {
+  font-size: 14px;
+  color: #889;
+}

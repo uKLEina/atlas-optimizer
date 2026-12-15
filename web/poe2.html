@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PoE2 Passive Tree Optimizer</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="tree"></canvas>
+      <aside id="panel">
+        <h1>PoE2 Tree Optimizer</h1>
+        <label id="class-wrap"
+          >Class
+          <select id="class"></select
+        ></label>
+        <div id="points">
+          <span id="points-used">0</span>
+          <span class="points-label">points</span>
+        </div>
+        <div id="status" class="status idle">Click nodes to select targets</div>
+        <div id="search-box">
+          <svg id="search-icon" viewBox="0 0 16 16" aria-hidden="true">
+            <circle
+              cx="6.5"
+              cy="6.5"
+              r="4.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+            />
+            <line
+              x1="10"
+              y1="10"
+              x2="14.2"
+              y2="14.2"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+          </svg>
+          <input id="search" type="search" placeholder="Search nodes…" autocomplete="off" />
+          <button id="search-clear" type="button" aria-label="Clear search" hidden>×</button>
+        </div>
+        <div id="ignored-wrap" hidden>
+          <h2>Ignored selections (unreachable)</h2>
+          <ul id="ignored"></ul>
+        </div>
+        <button id="reset">Reset</button>
+        <div id="hint">
+          Click: select › exclude › clear<br />
+          Drag: pan / Wheel: zoom<br />
+          Main tree only (no ascendancy / weapon set points yet)
+        </div>
+        <div id="credit">
+          Game data and images © Grinding Gear Games.<br />
+          Not affiliated with or endorsed by GGG.
+          <a href="./">Atlas Tree version</a> ·
+          <a href="https://github.com/uKLEina/atlas-optimizer" target="_blank" rel="noopener"
+            >Source (MIT)</a
+          >
+        </div>
+      </aside>
+    </div>
+    <div id="tooltip" hidden></div>
+    <div id="loading">Loading…</div>
+    <script type="module" src="/src/poe2/main.ts"></script>
+  </body>
+</html>

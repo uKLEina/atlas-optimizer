@@ -8,7 +8,7 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    include: ["tests/crosscheck.test.ts"],
+    include: ["tests/crosscheck.test.ts", "tests/crosscheckPoe2.test.ts"],
     testTimeout: 120_000,
   },
 });
