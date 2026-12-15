@@ -6,8 +6,9 @@
   naive: terminal 8〜12 で naive(証明付き) vs reduced
   large: terminal 15〜60。validate + 不変量 + naiveのdual/incumbent区間チェック
 
-全 tier で木分解 DP(atlasopt.dp)も解き、points と無視リストの一致を照合する
-(フェーズ3 ステージ3 の品質ゲート)。large ではタイブレーク重み付き DP の
+全 tier で木分解 DP(atlasopt.dp)と双対上昇刈り込み DP(atlasopt.pruned_dp)も解き、
+points と無視リストの一致を照合する(フェーズ3 ステージ3 の品質ゲート)。
+large では pruned_dp がタイブレーク込みの辞書式最適値 (points, ε) まで dp と一致することも確認する。large ではタイブレーク重み付き DP の
 ポイント不変も確認する。
 
 全ケースで validate() による実行可能性検証を行う。乱択で除外設定も混ぜる。
@@ -26,7 +27,7 @@ import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
-from atlasopt import dp, ilp_naive, ilp_reduced, load
+from atlasopt import dp, ilp_naive, ilp_reduced, load, pruned_dp
 from atlasopt.brute import bfs_ball, dreyfus_wagner, enumerate_exact
 from atlasopt.decomposition import build_decomposition
 from atlasopt.graph import AtlasGraph
@@ -54,6 +55,13 @@ def check_dp(g, td, errs, terms, excluded, expect_points, expect_ignored):
         errs.append(f"dp={res.points}/{res.status} expected points={expect_points}")
     if tuple(res.ignored_terminals) != tuple(expect_ignored):
         errs.append(f"dp ignored={res.ignored_terminals} expected {tuple(expect_ignored)}")
+    # 双対上昇刈り込み DP(PoE2 用の採用ソルバー)も同じ最適値・無視リストになること
+    res_p = pruned_dp.solve(g, terms, excluded=excluded)
+    check_valid(g, errs, res_p, terms, excluded)
+    if res_p.status != "optimal" or res_p.points != expect_points:
+        errs.append(f"pruned_dp={res_p.points}/{res_p.status} expected points={expect_points}")
+    if tuple(res_p.ignored_terminals) != tuple(expect_ignored):
+        errs.append(f"pruned_dp ignored={res_p.ignored_terminals} expected {tuple(expect_ignored)}")
 
 
 def check_valid(g, errs, res, terms, excluded=()):
@@ -150,6 +158,14 @@ def run_large(g, rng, errs, time_limit):
     check_valid(g, errs, res_w, terms, excluded)
     if res_w.points != res.points:
         errs.append(f"weighted dp changed points: {res.points} -> {res_w.points}")
+    # pruned_dp はタイブレーク込みで辞書式最適値 (points, ε) まで dp と一致すること
+    res_pw = pruned_dp.solve(g, terms, excluded=excluded, node_weights=weights)
+    check_valid(g, errs, res_pw, terms, excluded)
+    eps = lambda r: sum(weights.get(n, 0) for n in r.nodes)  # noqa: E731
+    if (res_pw.points, eps(res_pw)) != (res_w.points, eps(res_w)):
+        errs.append(
+            f"weighted pruned_dp=({res_pw.points},{eps(res_pw)}) dp=({res_w.points},{eps(res_w)})"
+        )
 
 
 def run_case(index: int, seed: int) -> tuple[int, str, list[str]]:

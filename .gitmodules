@@ -1,3 +1,6 @@
 [submodule "vendor/atlastree-export"]
 	path = vendor/atlastree-export
 	url = https://github.com/grindinggear/atlastree-export
+[submodule "vendor/poe2-skilltree-export"]
+	path = vendor/poe2-skilltree-export
+	url = https://github.com/grindinggear/poe2-skilltree-export

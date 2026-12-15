@@ -33,6 +33,8 @@ Path of Exile の Atlas Passive Tree のポイント配分を**厳密解**で最
   master への push で自動デプロイ
 - ✅ **フェーズ3**: ソルバーを**木分解 Steiner DP** に置換 — 全ケース 0.5 秒以下・
   決定的・タイブレークまで大域厳密。WASM 依存も撤廃(バンドル 336KB)
+- 🚧 **フェーズ4**: **PoE2 パッシブツリー版** — pyref(CLI)で動作・検証済み、Web UI は作業中。
+  4,300ノード級のツリーを双対上昇法で証明付きに刈り込んでから DP で解く(DESIGN.md 参照)
 
 ```sh
 # Web UI をローカルで起動(Node 24 / nvm)

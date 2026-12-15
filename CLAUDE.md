@@ -18,6 +18,10 @@ Path of Exile の Atlas Tree ポイント配分を**厳密解**で最適化す�
 - pyref は**照合オラクル兼仕様原本**。TS版は pyref とのランダム照合で正しさを担保する
   (`pyref/fuzz.py` の照合ピラミッド。詳細は `pyref/README.md`)
 
+- **フェーズ4進行中**: PoE2 パッシブツリー版(DESIGN.md「PoE2 パッシブツリー版」、ROADMAP.md)。
+  データは submodule `vendor/poe2-skilltree-export`。ソルバーは `pruned_dp.py`
+  (双対上昇で証明付き刈り込み → 核グラフで `dp.py`)。オラクルは `ilp_mcf.py`
+
 ## 経緯の要点(DESIGN.mdに無いコンテキスト)
 
 - 元データは GGG 公式リポジトリ grindinggear/atlastree-export を
@@ -40,12 +44,15 @@ uv pip install --python .venv/bin/python -e pyref/ pytest   # セットアップ
 .venv/bin/python -m atlasopt solve --terminals "Apex Predators"
 .venv/bin/python -m atlasopt bench
 cd pyref && ../.venv/bin/python -m pytest                    # 44件、~40秒
-cd pyref && ../.venv/bin/python fuzz.py --cases 100          # 乱数照合、~2分
+cd pyref && ../.venv/bin/python fuzz.py --cases 100          # 乱数照合、~2分(2コアだと~7分)
+cd pyref && ../.venv/bin/python fuzz_poe2.py --cases 100     # PoE2 乱数照合(ilp_mcf オラクル)、~3分
+.venv/bin/python -m atlasopt --tree poe2 --class Witch solve --terminals "Eldritch Battery"
 ```
 
 ## 変更時のルール
 
 - pyref のソルバー・縮約・分解・エクスポートに触れたら `pytest` と `fuzz.py --cases 100` を必ず通す
+  (`dual_ascent.py` / `pruned_dp.py` / `poe2.py` に触れたら `fuzz_poe2.py --cases 100` も)
 - web(TS版)のソルバー・縮約・分解・エクスポートに触れたら
   `cd web && npm test && npm run crosscheck` を必ず通す(pyref との照合)
 - `pyref/atlasopt/dp.py` + `decomposition.py` が採用アルゴリズムの仕様原本。

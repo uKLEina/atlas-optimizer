@@ -66,6 +66,10 @@ cd ../web && CROSSCHECK_CASES=/tmp/cc.json npm run crosscheck
 - `graph.py` — data.json 読み込み(mastery除外、29045=root・コスト0)
 - `decomposition.py` — 木分解(min-fill、タイは seed 付きハッシュで崩す)と妥当性検証
 - `dp.py` — **採用ソルバー: 木分解上の辞書式 Steiner DP(TS移植の仕様原本)**
+- `poe2.py` — PoE2 パッシブツリーの data.json 読み込み(クラス別スタートを root に)
+- `dual_ascent.py` — 双対上昇法の下界と被約費用による証明付き刈り込み
+- `pruned_dp.py` — **PoE2 の採用ソルバー: 刈り込み核グラフ上で dp.py を解く(予算を下界から1ずつ上げる)**
+- `ilp_mcf.py` — 多品種フロー ILP(LP 緩和が強い。PoE2 用の照合オラクル)
 - `reduction.py` — 隣接terminal縮約+葉刈り+チェーン縮約と解の展開(ILP系の前処理)
 - `ilp_reduced.py` — 縮約+強化ILP(旧採用。現・照合オラクル、crosscheck 生成にも使用)
 - `ilp_naive.py` — 素朴定式化(オラクル)

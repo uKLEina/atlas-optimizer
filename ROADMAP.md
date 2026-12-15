@@ -9,6 +9,7 @@
 | 1 | Python リファレンス実装(`pyref/`) | ✅ 完了 |
 | 2 | TypeScript ソルバー + Web UI(`web/`) | ✅ 完了、GitHub Pages 公開済み |
 | 3 | 木分解 Steiner DP への置換 | ✅ 完了(2026-08-15) |
+| 4 | PoE2 パッシブツリー版 | 🚧 進行中(2026-12-15〜) |
 
 ## フェーズ2 マイルストーン
 
@@ -99,3 +100,18 @@ LP緩和が K とともに緩むこと、(b) タイブレーク(フェーズ2)�
 
 フォールバック: ステージ3の照合が難航した場合は「ブロック分解 + 中央網のみ ILP +
 局所交換タイブレーク」(中規模工事案)へ切り替える。
+
+## フェーズ4: PoE2 パッシブツリー版 — 🚧 進行中(2026-12-15〜)
+
+設計と実測は DESIGN.md「PoE2 パッシブツリー版」。atlas-optimizer に同居させ、
+ソルバーと照合基盤を共有する(2026-12-15 ユーザ決定)。
+
+1. ✅ **pyref: PoE2 グラフ読み込み**(`poe2.py`、submodule `vendor/poe2-skilltree-export`)
+2. ✅ **pyref: 双対上昇刈り込み DP**(`dual_ascent.py` + `pruned_dp.py`)と
+   多品種フロー ILP オラクル(`ilp_mcf.py`)。CLI は `--tree poe2 --class <名前>`
+3. ✅ **pyref: 検証** — `fuzz_poe2.py` 100/100、`fuzz.py` に pruned_dp 層を追加して 100/100、
+   pytest 59件
+4. ○ **TS: `poe2` ローダー・`dualAscent`・`prunedDp` の逐語移植**、crosscheck(PoE2 版 fixture)
+5. ○ **web: PoE2 ページ**(クラス選択、PoE2 ツリー描画、worker を prunedDp で)
+6. ○ Atlas 側の worker も prunedDp に切り替えるか判断(約50倍速い)
+7. ○ 後回し項目(アセンダンシー、Weapon Set、エクスポート)の要否をユーザと決める
